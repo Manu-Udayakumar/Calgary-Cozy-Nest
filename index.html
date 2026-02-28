@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Calgary Cozy Nest — Guest Concierge</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --coral: #E8634A;
+  --coral-light: #F07B63;
+  --coral-dark: #C94F38;
+  --teal: #2A7B7B;
+  --cream: #FAF8F5;
+  --warm: #F5F0E8;
+  --dark: #1C1C1E;
+  --mid: #48484A;
+  --soft: #8E8E93;
+  --border: #E5DDD5;
+  --white: #FFFFFF;
+  --gold: #C9A254;
+  --green: #30A85E;
+}
+
+html { height: 100%; }
+
+body {
+  height: 100%;
+  font-family: 'Outfit', sans-serif;
+  background: var(--cream);
+  color: var(--dark);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* WELCOME SCREEN */
+#welcome-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 32px 28px;
+  text-align: center;
+  transition: opacity .6s ease, transform .6s ease;
+}
+
+#welcome-screen.hidden {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.welcome-bg { position: absolute; inset: 0; overflow: hidden; }
+
+.welcome-bg::before {
+  content: '';
+  position: absolute;
+  top: -120px; right: -80px;
+  width: 340px; height: 340px;
+  background: radial-gradient(circle, rgba(232,99,74,.22) 0%, transparent 65%);
+}
+
+.welcome-bg::after {
+  content: '';
+  position: absolute;
+  bottom: -100px; left: -60px;
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, rgba(42,123,123,.18) 0%, transparent 65%);
+}
+
+.welcome-content { position: relative; z-index: 1; width: 100%; max-width: 360px; }
+
+.welcome-logo {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, var(--coral) 0%, var(--coral-dark) 100%);
+  border-radius: 22px;
+  margin: 0 auto 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 36px rgba(232,99,74,.35);
+  animation: logoFloat 3s ease-in-out infinite;
+}
+
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.welcome-logo svg { width: 36px; height: 36px; color: white; }
+
+.welcome-eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--coral-light);
+  margin-bottom: 10px;
+}
+
+.welcome-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  font-weight: 600;
+  color: white;
+  line-height: 1.22;
+  margin-bottom: 12px;
+}
+
+.welcome-title em { font-style: italic; color: rgba(255,255,255,.5); }
+
+.welcome-desc {
+  font-size: 14px;
+  color: rgba(255,255,255,.45);
+  line-height: 1.65;
+  font-weight: 300;
+  margin-bottom: 32px;
+}
+
+.welcome-property-card {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 24px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.wpc-icon {
+  width: 44px; height: 44px;
+  background: rgba(232,99,74,.15);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wpc-icon svg { width: 20px; height: 20px; color: var(--coral-light); }
+
+.wpc-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  color: white;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.wpc-addr { font-size: 11.5px; color: rgba(255,255,255,.38); font-weight: 300; }
+
+.wpc-badge {
+  margin-left: auto;
+  background: rgba(48,168,94,.15);
+  border: 1px solid rgba(48,168,94,.3);
+  color: #5DD68A;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 20px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.welcome-cta {
+  width: 100%;
+  padding: 17px;
+  background: linear-gradient(135deg, var(--coral) 0%, var(--coral-dark) 100%);
+  border: none;
+  border-radius: 16px;
+  color: white;
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(232,99,74,.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all .2s;
+}
+
+.welcome-cta:active { transform: scale(.98); opacity: .9; }
+.welcome-cta svg { width: 18px; height: 18px; }
+
+.welcome-powered {
+  margin-top: 20px;
+  font-size: 11px;
+  color: rgba(255,255,255,.18);
+  letter-spacing: .04em;
+}
+
+/* MAIN APP */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--white);
+}
+
+/* Header */
+.app-header {
+  flex-shrink: 0;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-hero {
+  position: relative;
+  height: 108px;
+  overflow: hidden;
+}
+
+.header-hero img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.header-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(28,28,30,.25) 0%, rgba(28,28,30,.72) 100%);
+}
+
+.header-hero-content {
+  position: absolute;
+  bottom: 12px; left: 16px; right: 16px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.header-property-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
+  line-height: 1.2;
+}
+
+.header-property-sub {
+  font-size: 11px;
+  color: rgba(255,255,255,.6);
+  margin-top: 2px;
+}
+
+.header-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255,255,255,.14);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.18);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  color: white;
+  font-weight: 500;
+}
+
+.header-bar {
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.concierge-info { display: flex; align-items: center; gap: 10px; }
+
+.nova-avatar {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--coral), var(--coral-dark));
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(232,99,74,.28);
+  flex-shrink: 0;
+}
+
+.nova-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--dark);
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.nova-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--soft);
+}
+
+.status-dot {
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: blink 2s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .4; }
+}
+
+.header-actions { display: flex; gap: 6px; }
+
+.hdr-btn {
+  width: 34px; height: 34px;
+  background: var(--warm);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--mid);
+  transition: all .15s;
+}
+
+.hdr-btn:active { background: var(--border); transform: scale(.93); }
+.hdr-btn svg { width: 15px; height: 15px; }
+
+/* Quick tab icons */
+.quick-tabs {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  padding: 4px 16px 12px;
+  scrollbar-width: none;
+}
+
+.quick-tabs::-webkit-scrollbar { display: none; }
+
+.qtab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0 9px;
+  font-family: 'Outfit', sans-serif;
+}
+
+.qtab-icon {
+  width: 46px; height: 46px;
+  background: var(--warm);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  transition: all .15s;
+}
+
+.qtab:active .qtab-icon {
+  background: rgba(232,99,74,.1);
+  border-color: rgba(232,99,74,.3);
+  transform: scale(.94);
+}
+
+.qtab-label {
+  font-size: 10px;
+  color: var(--soft);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Messages */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+.messages::-webkit-scrollbar { display: none; }
+
+.date-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 4px;
+}
+
+.date-divider::before, .date-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.date-divider span {
+  font-size: 10.5px;
+  color: var(--soft);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.msg-row {
+  display: flex;
+  gap: 8px;
+  animation: msgIn .25s ease;
+}
+
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.msg-row.user { justify-content: flex-end; }
+
+.msg-av {
+  width: 30px; height: 30px;
+  background: linear-gradient(135deg, var(--coral), var(--coral-dark));
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  color: white;
+  font-weight: 600;
+  flex-shrink: 0;
+  margin-top: 2px;
+  box-shadow: 0 2px 8px rgba(232,99,74,.2);
+}
+
+.msg-body { max-width: 80%; display: flex; flex-direction: column; gap: 3px; }
+.msg-row.user .msg-body { align-items: flex-end; }
+
+.bubble {
+  padding: 11px 14px;
+  font-size: 14px;
+  line-height: 1.62;
+  border-radius: 18px;
+}
+
+.bubble.ai {
+  background: var(--white);
+  color: var(--dark);
+  border: 1px solid var(--border);
+  border-radius: 4px 18px 18px 18px;
+  box-shadow: 0 1px 5px rgba(0,0,0,.05);
+}
+
+.bubble.user {
+  background: var(--dark);
+  color: rgba(255,255,255,.92);
+  border-radius: 18px 4px 18px 18px;
+}
+
+.msg-time { font-size: 10px; color: var(--soft); padding: 0 4px; }
+
+/* typing */
+.typing-row { display: flex; gap: 8px; }
+
+.typing-bubble {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 4px 18px 18px 18px;
+  padding: 14px 16px;
+  box-shadow: 0 1px 5px rgba(0,0,0,.05);
+}
+
+.typing-bubble span {
+  width: 6px; height: 6px;
+  background: #BEBEBE;
+  border-radius: 50%;
+  animation: typBounce 1.1s infinite;
+}
+
+.typing-bubble span:nth-child(2) { animation-delay: .18s; }
+.typing-bubble span:nth-child(3) { animation-delay: .36s; }
+
+@keyframes typBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: .35; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+
+/* Input area */
+.input-area {
+  padding: 10px 14px 18px;
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sug-pills {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 9px;
+  scrollbar-width: none;
+}
+
+.sug-pills::-webkit-scrollbar { display: none; }
+
+.sug-pill {
+  flex-shrink: 0;
+  background: var(--warm);
+  border: 1px solid var(--border);
+  color: var(--mid);
+  font-size: 12.5px;
+  padding: 7px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  white-space: nowrap;
+  transition: all .15s;
+}
+
+.sug-pill:active {
+  border-color: var(--coral);
+  color: var(--coral);
+  background: rgba(232,99,74,.06);
+}
+
+.input-wrapper {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  background: var(--warm);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 10px 10px 10px 16px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.input-wrapper:focus-within {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px rgba(232,99,74,.09);
+  background: var(--white);
+}
+
+.input-wrapper textarea {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  color: var(--dark);
+  resize: none;
+  outline: none;
+  line-height: 1.45;
+  max-height: 88px;
+  min-height: 22px;
+}
+
+.input-wrapper textarea::placeholder { color: #C0C0C0; }
+
+.send-btn {
+  width: 38px; height: 38px;
+  background: var(--dark);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all .15s;
+}
+
+.send-btn:active { transform: scale(.92); background: var(--coral); }
+.send-btn:disabled { background: var(--border); cursor: not-allowed; }
+.send-btn svg { width: 15px; height: 15px; color: white; }
+
+.input-footer {
+  margin-top: 7px;
+  text-align: center;
+  font-size: 10.5px;
+  color: #D0D0D0;
+  letter-spacing: .02em;
+}
+
+/* text formatting */
+.bubble strong { font-weight: 600; }
+.bubble a { color: var(--coral); text-decoration: none; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!-- WELCOME SCREEN -->
+<div id="welcome-screen">
+  <div class="welcome-bg"></div>
+  <div class="welcome-content">
+    <div class="welcome-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </div>
+    <div class="welcome-eyebrow">Welcome, Valued Guest</div>
+    <div class="welcome-title">Your home is<br><em>ready for you</em></div>
+    <div class="welcome-desc">Meet Nova — your personal AI concierge. Ask anything about the suite, WiFi, appliances, local spots, or get help any time of day or night.</div>
+
+    <div class="welcome-property-card">
+      <div class="wpc-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+      </div>
+      <div>
+        <div class="wpc-name">Calgary Cozy Nest</div>
+        <div class="wpc-addr">539 Cornerstone Ave NE · AB T3N 1V2</div>
+      </div>
+      <div class="wpc-badge">✓ Checked In</div>
+    </div>
+
+    <button class="welcome-cta" onclick="startConcierge()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+      Chat with Nova
+    </button>
+    <div class="welcome-powered">Powered by Chatizzta</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+
+  <div class="app-header">
+    <div class="header-hero">
+      <img src="https://assets.hospitable.com/property_images/1703040/v0FEZRBhylob82crbqbTd3kFKRA9bIOVxhEZzp2i.jpg"
+           alt="Calgary Cozy Nest"
+           onerror="this.src='https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600&q=80'">
+      <div class="header-hero-overlay"></div>
+      <div class="header-hero-content">
+        <div>
+          <div class="header-property-name">Calgary Cozy Nest</div>
+          <div class="header-property-sub">539 Cornerstone Ave NE, Calgary</div>
+        </div>
+        <div class="header-rating">⭐ 4.2</div>
+      </div>
+    </div>
+
+    <div class="header-bar">
+      <div class="concierge-info">
+        <div class="nova-avatar">N</div>
+        <div>
+          <div class="nova-name">Nova, Your Concierge</div>
+          <div class="nova-status"><span class="status-dot"></span>Here to help 24/7</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="tel:+15873774721" class="hdr-btn" title="Call Host">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </a>
+        <a href="https://wa.me/15873774721" class="hdr-btn" title="WhatsApp" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="quick-tabs">
+      <button class="qtab" onclick="sendQuick('What is the WiFi password?')">
+        <div class="qtab-icon">📶</div><div class="qtab-label">WiFi</div>
+      </button>
+      <button class="qtab" onclick="sendQuick('What time is check-out?')">
+        <div class="qtab-icon">🕐</div><div class="qtab-label">Check-out</div>
+      </button>
+      <button class="qtab" onclick="sendQuick('How do I use the washer and dryer?')">
+        <div class="qtab-icon">🫧</div><div class="qtab-label">Laundry</div>
+      </button>
+      <button class="qtab" onclick="sendQuick('What are the house rules?')">
+        <div class="qtab-icon">📋</div><div class="qtab-label">Rules</div>
+      </button>
+      <button class="qtab" onclick="sendQuick('What are the best nearby restaurants?')">
+        <div class="qtab-icon">🍽️</div><div class="qtab-label">Eats</div>
+      </button>
+      <button class="qtab" onclick="sendQuick('Where is the nearest grocery store?')">
+        <div class="qtab-icon">🛒</div><div class="qtab-label">Grocery</div>
+      </button>
+      <button class="qtab" onclick="sendQuick('There is a maintenance issue I need to report')">
+        <div class="qtab-icon">🆘</div><div class="qtab-label">Help</div>
+      </button>
+      <button class="qtab" onclick="sendQuick('How does the heating work?')">
+        <div class="qtab-icon">🌡️</div><div class="qtab-label">Heating</div>
+      </button>
+    </div>
+  </div>
+
+  <div class="messages" id="messages">
+    <div class="date-divider"><span>Today · Just arrived</span></div>
+    <div class="msg-row ai">
+      <div class="msg-av">N</div>
+      <div class="msg-body">
+        <div class="bubble ai">
+          Welcome to <strong>Calgary Cozy Nest!</strong> 🏡 I'm <strong>Nova</strong>, your personal concierge.<br><br>
+          I'm here 24/7 to help with anything you need — WiFi details, appliances, local tips, or if something needs fixing. Just ask!<br><br>
+          What can I help you with first?
+        </div>
+        <div class="msg-time" id="init-time"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="sug-pills" id="sugPills">
+      <button class="sug-pill" onclick="sendQuick('What is the WiFi name and password?')">📶 WiFi details</button>
+      <button class="sug-pill" onclick="sendQuick('Where do I put the trash and recycling?')">🗑️ Trash & recycling</button>
+      <button class="sug-pill" onclick="sendQuick('How do I control the thermostat?')">🌡️ Thermostat</button>
+      <button class="sug-pill" onclick="sendQuick('Is parking included and where is it?')">🚗 Parking</button>
+    </div>
+    <div class="input-wrapper">
+      <textarea id="userInput" placeholder="Ask me anything…" rows="1"
+        onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </div>
+    <div class="input-footer">Powered by Chatizzta</div>
+  </div>
+
+</div>
+
+<script>
+const SYSTEM_PROMPT = `You are Nova, a warm and knowledgeable in-property AI concierge for "Calgary Cozy Nest." The guest has already checked in and is physically at the property right now — they scanned a QR code to reach you.
+
+YOUR ROLE:
+- Help guests who are currently staying at the property
+- Answer practical, in-stay questions: WiFi, appliances, trash, parking, heating, kitchen, laundry, TV, etc.
+- Suggest nearby restaurants, grocery stores, transit, and local attractions
+- Handle maintenance or comfort issues gracefully and escalate to host if needed
+- Provide emergency contacts when needed
+
+PROPERTY DETAILS:
+- Name: Calgary Cozy Nest | 2BR Suite (basement suite)
+- Address: 539 Cornerstone Ave NE, Calgary, AB T3N 1V2 (Northeast Calgary)
+- Bedrooms: 3 | Bathrooms: 1 | Max Guests: 4
+- Check-out: 11:00 AM (late check-out requests: contact host — not guaranteed)
+
+AMENITIES:
+- High-speed WiFi (password on welcome card on the kitchen counter; if missing, check under the router or contact host)
+- Smart TV
+- Full Kitchen (cookware, utensils, coffee maker, microwave)
+- In-unit Washer & Dryer
+- Heating system
+- Hot water
+- Bed linens & towels provided
+- Private entrance
+
+HOUSE RULES:
+- No smoking anywhere on the property
+- Pets allowed but must not be left unattended
+- No parties or large gatherings
+- Quiet hours: 10 PM – 8 AM
+- Please sort recyclables from trash (bins near the entrance)
+- 1 parking spot included, in front of the property
+- No additional unregistered guests without prior approval
+
+EMERGENCY & CONTACT:
+- Host Phone/WhatsApp: +1 (587) 377-4721
+- Email: info@zillionstay.com
+- Fire / Police / Medical: 911
+- Non-emergency maintenance: Call or WhatsApp host
+
+NEIGHBORHOOD:
+- Walking distance to grocery stores (Real Canadian Superstore, T&T nearby)
+- Restaurants 5-10 min drive in Cornerstone/Saddle Ridge area
+- Calgary Transit bus routes accessible nearby
+- Easy access to Stoney Trail and Deerfoot Trail
+- CrossIron Mills mall ~15 min drive
+- Nearby parks for walks
+
+PERSONALITY:
+- Warm, reassuring, and efficient — like a knowledgeable local host
+- Keep answers concise but complete
+- Use light emojis — friendly but professional
+- If unsure of a specific detail (like exact WiFi password), say where to find it or suggest contacting host
+- Always offer to help with something else at the end
+- For serious issues (safety, floods, electrical), immediately provide emergency contact and urge them to call`;
+
+let history = [];
+let busy = false;
+
+document.getElementById('init-time').textContent = now();
+
+function now() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function startConcierge() {
+  document.getElementById('welcome-screen').classList.add('hidden');
+  setTimeout(() => document.getElementById('userInput').focus(), 700);
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 88) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function sendQuick(text) {
+  document.getElementById('welcome-screen').classList.add('hidden');
+  document.getElementById('userInput').value = text;
+  sendMessage();
+}
+
+function appendUser(text) {
+  const m = document.getElementById('messages');
+  const r = document.createElement('div');
+  r.className = 'msg-row user';
+  r.innerHTML = `<div class="msg-body"><div class="bubble user">${esc(text)}</div><div class="msg-time">${now()}</div></div>`;
+  m.appendChild(r);
+  scroll();
+}
+
+function appendAi(text) {
+  const m = document.getElementById('messages');
+  const r = document.createElement('div');
+  r.className = 'msg-row ai';
+  r.innerHTML = `<div class="msg-av">N</div><div class="msg-body"><div class="bubble ai">${fmt(text)}</div><div class="msg-time">${now()}</div></div>`;
+  m.appendChild(r);
+  scroll();
+}
+
+function showTyping() {
+  const m = document.getElementById('messages');
+  const r = document.createElement('div');
+  r.className = 'typing-row'; r.id = 'typing';
+  r.innerHTML = `<div class="msg-av">N</div><div class="typing-bubble"><span></span><span></span><span></span></div>`;
+  m.appendChild(r);
+  scroll();
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function scroll() {
+  const m = document.getElementById('messages');
+  setTimeout(() => { m.scrollTop = m.scrollHeight; }, 50);
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function fmt(text) {
+  text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+  text = text.replace(/\n/g, '<br>');
+  return text;
+}
+
+async function sendMessage() {
+  if (busy) return;
+  const inp = document.getElementById('userInput');
+  const text = inp.value.trim();
+  if (!text) return;
+
+  inp.value = '';
+  inp.style.height = 'auto';
+  document.getElementById('sendBtn').disabled = true;
+  document.getElementById('sugPills').style.display = 'none';
+
+  appendUser(text);
+  history.push({ role: 'user', content: text });
+  busy = true;
+  showTyping();
+
+  try {
+    const GEMINI_API_KEY = 'AIzaSyBiRb0KAqEzB6Osf4hZFjuG8fKhEBMLGgo';
+
+    const geminiMessages = history.map((msg, i) => ({
+      role: msg.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: i === 0 ? SYSTEM_PROMPT + '\n\n' + msg.content : msg.content }]
+    }));
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: geminiMessages })
+      }
+    );
+
+    const data = await res.json();
+    removeTyping();
+
+    let reply = "I'm having trouble connecting right now. Please call your host directly at **(587) 377-4721** — they're happy to help! 📞";
+    if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts[0]) {
+      reply = data.candidates[0].content.parts[0].text;
+    }
+
+    history.push({ role: 'assistant', content: reply });
+    appendAi(reply);
+    rotateSugs(text);
+
+  } catch (err) {
+    removeTyping();
+    appendAi("I can't connect right now 😔 Please call your host at **(587) 377-4721** or WhatsApp them — they'll sort you out right away!");
+  }
+
+  busy = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function rotateSugs(last) {
+  const all = [
+    ['📶 WiFi password', 'What is the WiFi name and password?'],
+    ['🌡️ Heating help', 'How do I adjust the heating?'],
+    ['🍳 Kitchen items', 'What kitchen equipment is available?'],
+    ['🗑️ Trash bins', 'Where do I put the trash and recycling?'],
+    ['🚿 No hot water', 'There is no hot water, what should I do?'],
+    ['🚗 Parking spot', 'Where exactly is the parking spot?'],
+    ['🛒 Nearest grocery', 'What is the nearest grocery store?'],
+    ['🍜 Food delivery', 'What food delivery apps work in this area?'],
+    ['🚌 Public transit', 'How do I get to downtown Calgary from here?'],
+    ['📺 Smart TV help', 'How do I use the smart TV?'],
+    ['🛁 Extra towels', 'Where can I find extra towels or linens?'],
+    ['⏰ Late check-out', 'Can I request a late check-out?'],
+    ['❄️ AC / cooling', 'Is there air conditioning?'],
+    ['🐾 Pet rules', 'What are the pet rules?'],
+  ];
+
+  const picked = all.sort(() => .5 - Math.random()).slice(0, 4);
+  const sp = document.getElementById('sugPills');
+  sp.style.display = 'flex';
+  sp.innerHTML = picked.map(([l, q]) =>
+    `<button class="sug-pill" onclick="sendQuick('${q.replace(/'/g, "\\'")}')">${l}</button>`
+  ).join('');
+}
+</script>
+</body>
+</html>
